@@ -1,0 +1,17 @@
+Subject: [PATCH] arti: allow SOCKS5 and DNS listeners on Unix sockets
+
+NOTE: This patch is a scaffold and must be rebased against the exact Arti commit
+used in ./arti-src. It documents the expected implementation strategy:
+
+1. Extend CLI parsing for -p/--proxy and -d/--dns to accept endpoint strings
+   (either TCP port/address or filesystem path).
+2. Introduce a ListenerEndpoint enum with variants Tcp(SocketAddr) and
+   Unix(PathBuf).
+3. For Unix endpoints:
+   - remove pre-existing socket file when safe;
+   - bind tokio::net::UnixListener;
+   - set permissions if needed;
+   - ensure cleanup on shutdown.
+4. Refactor accept loops to consume a unified stream over TcpListener and
+   UnixListener.
+5. Keep TCP behavior fully backward compatible.
